@@ -1,0 +1,13 @@
+.git/
+.claude/
+.specify/
+specs/
+*.db
+*.db-wal
+*.db-shm
+thumbcache/
+.DS_Store
+.vscode/
+.idea/
+*.swp
+.env*

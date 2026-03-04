@@ -19,7 +19,7 @@ func main() {
 	dbPath := flag.String("db", envStr("DB_PATH", "./metadata.db"), "SQLite database path")
 	cacheDir := flag.String("cache", envStr("CACHE_DIR", "./thumbcache"), "thumbnail cache directory")
 	workers := flag.Int("workers", envInt("WORKER_COUNT", 0), "thumbnail worker pool size (0 = GOMAXPROCS)")
-	staticDir := flag.String("static", envStr("STATIC_DIR", "./static"), "static assets directory")
+	staticDir := flag.String("static", envStr("STATIC_DIR", "./frontend/src"), "static assets directory")
 	flag.Parse()
 
 	if *root == "" {
@@ -71,6 +71,7 @@ func main() {
 		Store:     store,
 		Processor: proc,
 		Logger:    logger,
+		ImageRoot: *root,
 		ScanFunc:  scanFunc,
 	}
 

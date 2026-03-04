@@ -131,7 +131,7 @@ func (s *SQLiteStore) ListImages(ctx context.Context, params domain.ListParams) 
 	}
 	defer rows.Close()
 
-	var images []domain.Image
+	images := make([]domain.Image, 0)
 	for rows.Next() {
 		var img domain.Image
 		var modStr, scanStr string

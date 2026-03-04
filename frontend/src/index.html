@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Archive</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/openseadragon@4.1.0/build/openseadragon/openseadragon.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="archive-header">
+            <h1>Image Archive</h1>
+            <div class="controls">
+                <label for="folderInput" class="btn btn-primary">
+                    <span id="folderLabel">Load Local Folder</span>
+                    <input type="file" id="folderInput" webkitdirectory directory multiple style="display: none;">
+                </label>
+
+                <div class="zoom-controls">
+                    <button id="zoomOut" class="btn btn-zoom" title="Zoom Out">-</button>
+                    <input type="range" id="zoomSlider" min="50" max="500" value="150" step="10" class="zoom-slider">
+                    <button id="zoomIn" class="btn btn-zoom" title="Zoom In">+</button>
+                    <span id="zoomLevel" class="zoom-level">150px</span>
+                </div>
+
+                <button id="toggleView" class="btn">Toggle View</button>
+                <button id="shuffleImages" class="btn">Shuffle</button>
+                <select id="sortBy" class="sort-select">
+                    <option value="date">Sort by Date</option>
+                    <option value="name">Sort by Name</option>
+                    <option value="size">Sort by Size</option>
+                </select>
+            </div>
+        </header>
+
+        <main class="archive-main">
+            <div id="gridView" class="grid-container"></div>
+
+            <div id="viewerContainer" class="viewer-container" style="display: none;">
+                <div class="viewer-controls">
+                    <button id="closeViewer" class="btn-close">&times;</button>
+                    <span class="image-info" id="imageInfo"></span>
+                </div>
+                <div id="openseadragon-viewer"></div>
+            </div>
+        </main>
+
+        <aside class="archive-sidebar">
+            <h3>Filters</h3>
+            <div class="filter-section">
+                <label>
+                    <input type="checkbox" id="filterLarge"> Large Images
+                </label>
+                <label>
+                    <input type="checkbox" id="filterRecent"> Recent Only
+                </label>
+            </div>
+            <div class="stats" id="stats">
+                <p>Total Images: <span id="totalImages">0</span></p>
+                <p>Loaded: <span id="loadedImages">0</span></p>
+            </div>
+        </aside>
+    </div>
+
+    <script type="module" src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('SW registered:', reg.scope))
+                    .catch(err => console.error('SW registration failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>

@@ -28,6 +28,7 @@ func Run(ctx context.Context, cfg Config) error {
 	// API routes (Go 1.22 pattern syntax).
 	mux.HandleFunc("GET /api/images", h.HandleListImages)
 	mux.HandleFunc("GET /api/thumbnail/{id}", h.HandleGetThumbnail)
+	mux.HandleFunc("GET /api/image/{id}", h.HandleGetImage)
 	mux.HandleFunc("POST /api/thumbnails/batch", h.HandleBatchThumbnails)
 	mux.HandleFunc("GET /api/scan", h.HandleScan)
 

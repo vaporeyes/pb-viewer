@@ -11,6 +11,7 @@ import (
 	"sync"
 
 	"github.com/jsh/pb-viewer/internal/domain"
+	"github.com/jsh/pb-viewer/internal/security"
 )
 
 // Handlers holds dependencies for HTTP endpoint handlers.
@@ -18,6 +19,7 @@ type Handlers struct {
 	Store     domain.Store
 	Processor domain.Processor
 	Logger    *slog.Logger
+	ImageRoot string // root directory for original images
 	ScanFunc  func() // triggers a background rescan
 }
 
@@ -67,6 +69,29 @@ func (h *Handlers) HandleGetThumbnail(w http.ResponseWriter, r *http.Request) {
 	}
 
 	serveThumbnail(w, r, data)
+}
+
+func (h *Handlers) HandleGetImage(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if len(id) != 32 {
+		h.jsonError(w, "invalid image id", http.StatusBadRequest)
+		return
+	}
+
+	img, err := h.Store.GetImage(r.Context(), id)
+	if err != nil {
+		h.jsonError(w, "image not found", http.StatusNotFound)
+		return
+	}
+
+	absPath, err := security.ValidatePath(h.ImageRoot, img.RelativePath)
+	if err != nil {
+		h.jsonError(w, "invalid image path", http.StatusForbidden)
+		h.Logger.Error("path validation", "id", id, "error", err)
+		return
+	}
+
+	http.ServeFile(w, r, absPath)
 }
 
 func (h *Handlers) HandleBatchThumbnails(w http.ResponseWriter, r *http.Request) {

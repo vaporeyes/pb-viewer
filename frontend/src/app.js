@@ -194,6 +194,8 @@ class App {
     this.totalPages = 0;
     this.totalImages = 0;
     this.scroller.setItems(0);
+    this.scroller.refresh();
+    this.gridEl.scrollTop = 0;
     this._loadNextPage();
   }
 

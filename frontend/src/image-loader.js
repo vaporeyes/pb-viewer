@@ -29,8 +29,15 @@ export class ImageLoader {
   }
 
   // Push IDs onto the LIFO stack and schedule a flush.
+  // If an ID is already decoded, fire the callback immediately.
   requestBatch(ids) {
     for (const id of ids) {
+      const url = this._objectUrls.get(id);
+      if (url) {
+        const cb = this._callbacks.get(id);
+        if (cb) cb(url, null);
+        continue;
+      }
       this._stack.push(id);
     }
     this._scheduleFlush();

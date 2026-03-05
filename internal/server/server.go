@@ -29,6 +29,7 @@ func Run(ctx context.Context, cfg Config) error {
 	mux.HandleFunc("GET /api/images", h.HandleListImages)
 	mux.HandleFunc("GET /api/thumbnail/{id}", h.HandleGetThumbnail)
 	mux.HandleFunc("POST /api/thumbnails/batch", h.HandleBatchThumbnails)
+	mux.HandleFunc("GET /api/image/{id}", h.HandleGetImage)
 	mux.HandleFunc("GET /api/scan", h.HandleScan)
 
 	// Static files.

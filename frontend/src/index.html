@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Viewer</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.1/openseadragon.min.js" defer></script>
+</head>
+<body>
+  <div id="toolbar">
+    <select id="sort-select">
+      <option value="name-asc">Name A-Z</option>
+      <option value="name-desc">Name Z-A</option>
+      <option value="date-asc">Date (oldest)</option>
+      <option value="date-desc">Date (newest)</option>
+      <option value="size-asc">Size (smallest)</option>
+      <option value="size-desc">Size (largest)</option>
+    </select>
+    <button id="shuffle-btn">Shuffle</button>
+    <input id="zoom-slider" type="range" min="0" max="1" step="0.01" value="0.47">
+  </div>
+
+  <div id="grid"></div>
+
+  <div id="viewer" class="hidden">
+    <div id="viewer-container"></div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    }
+  </script>
+</body>
+</html>

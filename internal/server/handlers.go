@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"path/filepath"
 	"strconv"
 	"sync"
 
@@ -19,6 +20,7 @@ type Handlers struct {
 	Processor domain.Processor
 	Logger    *slog.Logger
 	ScanFunc  func() // triggers a background rescan
+	ImageRoot string // root directory for full-resolution images
 }
 
 func (h *Handlers) HandleListImages(w http.ResponseWriter, r *http.Request) {
@@ -67,6 +69,23 @@ func (h *Handlers) HandleGetThumbnail(w http.ResponseWriter, r *http.Request) {
 	}
 
 	serveThumbnail(w, r, data)
+}
+
+func (h *Handlers) HandleGetImage(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if len(id) != 32 {
+		h.jsonError(w, "invalid image id", http.StatusBadRequest)
+		return
+	}
+
+	img, err := h.Store.GetImage(r.Context(), id)
+	if err != nil {
+		h.jsonError(w, "image not found", http.StatusNotFound)
+		return
+	}
+
+	fullPath := filepath.Join(h.ImageRoot, img.RelativePath)
+	http.ServeFile(w, r, fullPath)
 }
 
 func (h *Handlers) HandleBatchThumbnails(w http.ResponseWriter, r *http.Request) {

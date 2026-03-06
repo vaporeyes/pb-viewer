@@ -275,6 +275,8 @@ class App {
       // Non-linear mapping: finer control at small sizes.
       const tileSize = Math.round(50 + 450 * value * value);
       this.gridEl.style.setProperty('--tile-size', tileSize + 'px');
+      // Cancel stale fetches/decodes from the previous tile size.
+      this.loader.cancelPending();
       // Preserve scroll context.
       const range = this.scroller.getVisibleRange();
       const centerIndex = Math.floor((range.startIndex + range.endIndex) / 2);

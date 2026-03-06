@@ -10,6 +10,7 @@ export class ImageLoader {
     this._worker = new Worker('decode-worker.js');
     this._worker.onmessage = (e) => this._onWorkerMessage(e);
     this._paused = false;
+    this._abortController = null;
 
     // Pause fetching when tab is hidden.
     document.addEventListener('visibilitychange', () => {
@@ -43,14 +44,23 @@ export class ImageLoader {
     this._scheduleFlush();
   }
 
+  // Cancel pending fetches and clear the request stack.
+  cancelPending() {
+    this._stack.length = 0;
+    if (this._abortController) {
+      this._abortController.abort();
+      this._abortController = null;
+    }
+  }
+
   // Revoke all tracked objectURLs and clear state.
   cleanup() {
+    this.cancelPending();
     for (const url of this._objectUrls.values()) {
       URL.revokeObjectURL(url);
     }
     this._objectUrls.clear();
     this._callbacks.clear();
-    this._stack.length = 0;
   }
 
   // Revoke a single objectURL by image ID.
@@ -90,19 +100,25 @@ export class ImageLoader {
     if (ids.length === 0) return;
 
     try {
+      if (!this._abortController) {
+        this._abortController = new AbortController();
+      }
       const resp = await fetch('/api/thumbnails/batch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ids }),
+        signal: this._abortController.signal,
       });
 
       if (!resp.ok) return;
       const data = await resp.json();
 
-      // Dispatch each thumbnail to the decode Worker.
+      // Only decode thumbnails that still have an active callback (tile not recycled).
       const batch = [];
       for (const [id, base64] of Object.entries(data.thumbnails || {})) {
-        batch.push({ id, base64 });
+        if (this._callbacks.has(id) && !this._objectUrls.has(id)) {
+          batch.push({ id, base64 });
+        }
       }
       if (batch.length > 0) {
         this._worker.postMessage(batch);
@@ -114,7 +130,7 @@ export class ImageLoader {
         if (cb) cb(null, msg);
       }
     } catch (err) {
-      // Network error; silently drop this batch.
+      // Network or abort error; silently drop this batch.
     }
 
     // If there are more items in the stack, schedule another flush.
